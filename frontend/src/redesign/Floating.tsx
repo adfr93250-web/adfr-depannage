@@ -7,6 +7,7 @@ import { gsap, scrollToId, REDUCED } from "@/redesign/motion";
 import { useLang } from "@/lib/urgence";
 import { sendPosition } from "@/redesign/Urgence";
 import { usePhone } from "@/redesign/phone";
+import { getLanding } from "@/data/landings";
 
 /** Barre d'appel fixe en bas d'écran sur mobile (90 % du trafic) — reprise du site original, toujours accessible. */
 export function StickyCallBar() {
@@ -39,6 +40,8 @@ export function StickyCallBar() {
 
 export function WhatsAppFloat() {
     const { pathname } = useLocation();
+    // Pages d'annonces : rien ne flotte au-dessus des boutons (le bouton WhatsApp est déjà sous le bouton d'appel).
+    if (getLanding(pathname)) return null;
     return (
         <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" aria-label="Écrire sur WhatsApp" data-testid="whatsapp-float-button" data-cursor="WhatsApp" onClick={() => track("whatsapp", pathname, "Bulle WhatsApp")} className="group fixed bottom-[calc(92px+env(safe-area-inset-bottom))] right-4 z-[60] md:bottom-6 md:right-6">
             <span className="absolute inset-0 animate-ping rounded-full bg-adfr-wa opacity-30" />

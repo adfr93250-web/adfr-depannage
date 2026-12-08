@@ -8,6 +8,7 @@ import { track } from "@/redesign/api";
 import { setLang, setTheme, useLang, useTheme } from "@/lib/urgence";
 import { Magnetic } from "@/redesign/fx";
 import { usePhone } from "@/redesign/phone";
+import { getLanding } from "@/data/landings";
 
 const LINKS = [
     { id: "services", label: "Services", en: "Services" },
@@ -130,8 +131,9 @@ export default function Header() {
                 </div>
             </div>
 
-            {/* Sur téléphone : langue et thème visibles en haut de page, sans ouvrir le menu (ils s'effacent au défilement) */}
-            {!open && (
+            {/* Sur téléphone : langue et thème visibles en haut de page, sans ouvrir le menu (ils s'effacent au défilement).
+                Pas sur les pages d'annonces : ils chevauchaient le bandeau du titre (restent dans le menu). */}
+            {!open && !getLanding(location.pathname) && (
                 <div className={`wrap flex justify-end transition-opacity duration-300 sm:hidden ${scrolled ? "pointer-events-none opacity-0" : ""}`} data-testid="quick-settings-mobile">
                     <QuickSettings />
                 </div>

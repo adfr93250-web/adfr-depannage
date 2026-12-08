@@ -109,38 +109,53 @@ if (!executablePath) {
 await new Promise((r) => server.listen(PORT, r));
 
 const browser = await puppeteer.launch({ executablePath, args: launchArgs, headless: true });
-const page = await browser.newPage();
 // Pendant le pré-rendu, on ne charge que le site lui-même (et ses polices) : les balises Google ne doivent ni
 // envoyer de visite fictive, ni ajouter leurs scripts dans le HTML écrit (ils se chargeraient sans consentement).
-await page.setRequestInterception(true);
-page.on("request", (req) => {
-    const host = new URL(req.url()).hostname;
-    if (host === "localhost" || host === "fonts.googleapis.com" || host === "fonts.gstatic.com" || req.url().startsWith("data:")) req.continue();
-    else req.abort();
-});
-await page.setViewport({ width: 1440, height: 900 });
+async function newPage() {
+    const p = await browser.newPage();
+    await p.setRequestInterception(true);
+    p.on("request", (req) => {
+        const host = new URL(req.url()).hostname;
+        if (host === "localhost" || host === "fonts.googleapis.com" || host === "fonts.gstatic.com" || req.url().startsWith("data:")) req.continue();
+        else req.abort();
+    });
+    await p.setViewport({ width: 1440, height: 900 });
+    return p;
+}
+let page = await newPage();
+
+async function render(route) {
+    await page.goto(`http://localhost:${PORT}${route}`, { waitUntil: "networkidle0", timeout: 45000 });
+    await page.waitForSelector("#root > *", { timeout: 15000 });
+    const height = await page.evaluate("document.documentElement.scrollHeight");
+    for (let y = 0; y < height; y += 700) {
+        await page.evaluate(`window.scrollTo(0, ${y})`);
+        await new Promise((r) => setTimeout(r, 70));
+    }
+    await page.evaluate("window.scrollTo(0, 0)");
+    await new Promise((r) => setTimeout(r, 500));
+    const html = brandify(await page.evaluate("document.documentElement.outerHTML"));
+    const rel = route === "/" ? "index.html" : path.join(route.replace(/^\//, ""), "index.html");
+    const out = path.join(BUILD, rel);
+    fs.mkdirSync(path.dirname(out), { recursive: true });
+    fs.writeFileSync(out, html);
+    return html.length;
+}
 
 let ok = 0;
 for (const route of ROUTES) {
-    try {
-        await page.goto(`http://localhost:${PORT}${route}`, { waitUntil: "networkidle0", timeout: 45000 });
-        await page.waitForSelector("#root > *", { timeout: 15000 });
-        const height = await page.evaluate("document.documentElement.scrollHeight");
-        for (let y = 0; y < height; y += 700) {
-            await page.evaluate(`window.scrollTo(0, ${y})`);
-            await new Promise((r) => setTimeout(r, 70));
+    // Deux essais : si l'onglet plante, on en ouvre un neuf avant de réessayer.
+    for (let attempt = 1; attempt <= 2; attempt += 1) {
+        try {
+            const size = await render(route);
+            ok += 1;
+            console.log(`pré-rendu OK : ${route} (${size} octets)`);
+            break;
+        } catch (e) {
+            console.error(`pré-rendu ${attempt === 1 ? "nouvel essai" : "ÉCHEC"} : ${route} — ${e.message}`);
+            await page.close().catch(() => {});
+            page = await newPage();
         }
-        await page.evaluate("window.scrollTo(0, 0)");
-        await new Promise((r) => setTimeout(r, 500));
-        const html = brandify(await page.evaluate("document.documentElement.outerHTML"));
-        const rel = route === "/" ? "index.html" : path.join(route.replace(/^\//, ""), "index.html");
-        const out = path.join(BUILD, rel);
-        fs.mkdirSync(path.dirname(out), { recursive: true });
-        fs.writeFileSync(out, html);
-        ok += 1;
-        console.log(`pré-rendu OK : ${route} (${html.length} octets)`);
-    } catch (e) {
-        console.error(`pré-rendu ÉCHEC : ${route} — ${e.message}`);
     }
 }
 

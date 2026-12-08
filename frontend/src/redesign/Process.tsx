@@ -14,7 +14,7 @@ const NODES = [0.14, 0.5, 0.86];
  * Comment ça marche : une route se trace au défilement, la dépanneuse la parcourt
  * et allume chaque étape à son passage.
  */
-export default function Process() {
+export default function Process({ steps = PROCESS_STEPS }: { steps?: { num: string; title: string; desc: string }[] }) {
     const ref = useRef<HTMLElement>(null);
     const { t, tr } = useT();
 
@@ -85,7 +85,7 @@ export default function Process() {
                     </div>
 
                     <ol className="relative grid gap-10 md:mt-6 md:grid-cols-3 md:gap-8">
-                        {PROCESS_STEPS.map((s, i) => {
+                        {steps.map((s, i) => {
                             const Icon = ICONS[i];
                             return (
                                 <li key={s.num} className="step flex gap-5 md:block" data-testid={`process-step-${i + 1}`}>

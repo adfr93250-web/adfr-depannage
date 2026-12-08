@@ -1,5 +1,5 @@
 import { useLocation } from "react-router-dom";
-import { CheckCircle2, Clock3, CreditCard, MapPin, ShieldCheck } from "lucide-react";
+import { CheckCircle2, Clock3, CreditCard, MapPin, ShieldCheck, TriangleAlert } from "lucide-react";
 import Seo, { localBusinessLd, faqPageLd } from "@/components/Seo";
 import { CallButton, WhatsAppButton } from "@/redesign/CTAButtons";
 import Process from "@/redesign/Process";
@@ -7,14 +7,15 @@ import Reviews from "@/redesign/Reviews";
 import Faq from "@/redesign/Faq";
 import CallbackForm from "@/redesign/CallbackForm";
 import NotFound from "@/pages/NotFound";
-import { getLanding } from "@/data/landings";
-import { SITE } from "@/redesign/data";
+import { getLanding, DEFAULT_CHIPS, DEFAULT_PROMISE } from "@/data/landings";
 import { usePhone } from "@/redesign/phone";
 
 /**
  * Page d'arrivée d'une annonce Google Ads : le titre reprend la recherche, le numéro est visible
  * dès l'ouverture sur téléphone, et le haut de page n'a aucune animation (affichage immédiat).
  */
+const CHIP_ICONS = [Clock3, ShieldCheck, CreditCard];
+
 export default function AdLanding() {
     const phone = usePhone();
     const { pathname } = useLocation();
@@ -36,9 +37,7 @@ export default function AdLanding() {
                     <h1 className="display mt-5 max-w-5xl text-[clamp(2rem,7vw,5.2rem)] leading-[1.02] text-white" data-testid="landing-h1">
                         {page.h1} <span className="italic text-adfr-red">{page.h1Accent}</span>
                     </h1>
-                    <p className="mt-3 font-display text-lg font-extrabold text-white md:text-2xl">
-                        Sur place {SITE.delay.long}, {SITE.hours.long}.
-                    </p>
+                    <p className="mt-3 font-display text-lg font-extrabold text-white md:text-2xl">{page.promise ?? DEFAULT_PROMISE}</p>
 
                     <div className="mt-6 flex flex-col gap-3 sm:flex-row">
                         <CallButton testId="landing-call-hero" where="Page annonce" className="w-full sm:w-auto" label={`Appeler le ${phone.display}`} />
@@ -46,10 +45,16 @@ export default function AdLanding() {
                     </div>
 
                     <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs font-semibold text-slate-200">
-                        <li className="flex items-center gap-1.5"><Clock3 className="size-4 text-adfr-red" aria-hidden="true" /> En moyenne {SITE.delay.short}</li>
-                        <li className="flex items-center gap-1.5"><ShieldCheck className="size-4 text-adfr-red" aria-hidden="true" /> 7j/7, {SITE.hours.days}</li>
-                        <li className="flex items-center gap-1.5"><CreditCard className="size-4 text-adfr-red" aria-hidden="true" /> Carte ou espèces, sur place</li>
+                        {(page.chips ?? DEFAULT_CHIPS).map((c, i) => {
+                            const Icon = CHIP_ICONS[i] ?? CheckCircle2;
+                            return <li key={c} className="flex items-center gap-1.5"><Icon className="size-4 text-adfr-red" aria-hidden="true" /> {c}</li>;
+                        })}
                     </ul>
+
+                    <p className="mt-4 flex max-w-2xl items-start gap-2 text-xs leading-relaxed text-slate-300" data-testid="landing-safety">
+                        <TriangleAlert className="mt-0.5 size-4 shrink-0 text-amber-400" aria-hidden="true" />
+                        En attendant : feux de détresse, gilet, triangle si c'est sans danger, puis attendez derrière la glissière ou sur le trottoir.
+                    </p>
 
                     <p className="mt-7 max-w-2xl text-base leading-relaxed text-slate-300 md:text-lg">{page.intro}</p>
 
@@ -72,13 +77,14 @@ export default function AdLanding() {
                             <span key={z} className="chip inline-flex items-center gap-1.5"><MapPin className="size-3.5 text-adfr-red" aria-hidden="true" />{z}</span>
                         ))}
                     </div>
+                    {page.zonesNote && <p className="mt-5 text-sm text-slate-300">{page.zonesNote}</p>}
                     <div className="mt-8 max-w-sm">
                         <CallButton testId="landing-call-zones" where="Page annonce (zones)" size="md" label={`Appeler le ${phone.display}`} />
                     </div>
                 </div>
             </section>
 
-            <Process />
+            <Process steps={page.steps} />
             <Reviews />
             <Faq items={page.faq} title="Vos questions, nos réponses." />
             <CallbackForm defaultLieu={page.lieu} />

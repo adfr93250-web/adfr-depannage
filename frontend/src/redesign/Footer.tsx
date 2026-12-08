@@ -8,6 +8,8 @@ import { Magnetic, Reveal } from "@/redesign/fx";
 import { useT } from "@/redesign/i18n";
 import { openCookieBanner } from "@/redesign/Cookies";
 import { usePhone } from "@/redesign/phone";
+import { useLocation } from "react-router-dom";
+import { getLanding } from "@/data/landings";
 
 /**
  * Pied de page : une vraie photo d'intervention en parallaxe derrière le numéro de téléphone
@@ -15,6 +17,7 @@ import { usePhone } from "@/redesign/phone";
  */
 export default function Footer() {
     const phone = usePhone();
+    const onLanding = !!getLanding(useLocation().pathname);
     const year = new Date().getFullYear();
     const { t } = useT();
 
@@ -114,7 +117,8 @@ export default function Footer() {
                                 {t(`${SITE.hours.long}, ${SITE.hours.days}`, "24/7, public holidays included")}
                             </li>
                             <li>{t("Paiement sur place, carte bancaire ou espèces", "Pay on site, by card or in cash")}</li>
-                            <li>{t(`Intervention en moyenne ${SITE.delay.long} en IDF`, "On site in under 30 minutes on average in the Paris region")}</li>
+                            {/* Pages d'annonces : aucun délai chiffré, il est annoncé au téléphone. */}
+                            {onLanding ? <li>{t("Délai et prix annoncés au téléphone", "Arrival time and price given on the phone")}</li> : <li>{t(`Intervention en moyenne ${SITE.delay.long} en IDF`, "On site in under 30 minutes on average in the Paris region")}</li>}
                             <li className="pt-2 text-xs leading-relaxed text-slate-500" data-testid="legal-mentions">
                                 <span className="font-bold text-slate-400">{t("Mentions légales", "Legal notice (in French)")}</span> — Éditeur : ADFR AUTO DEPANN FRANCE REMORQUAGE, SAS au capital de 1 000 €. Siège : 30 boulevard Carnot, 93250 Villemomble. RCS Bobigny 131 872 509. SIRET 131 872 509 00016. N° TVA intracommunautaire : FR32131872509. Téléphone : 01 85 80 00 61. Email :{" "}
                                 <a href="mailto:adfr93250@gmail.com" className="underline-offset-2 hover:underline">
