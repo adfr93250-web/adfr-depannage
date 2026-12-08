@@ -5,7 +5,16 @@ import puppeteer from "puppeteer-core";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const BUILD = path.join(ROOT, "build");
-const CHROME = process.env.CHROME_PATH || "/usr/bin/google-chrome";
+// Navigateur utilisé pour écrire les pages à l'avance.
+// Sur Vercel il n'y a pas de Chrome installé : on utilise alors le Chromium embarqué de @sparticuz/chromium.
+// Sans pré-rendu, chaque page partait vide (écran noir le temps de télécharger le JavaScript) : le build échoue
+// désormais plutôt que de publier un site sans contenu.
+const LOCAL_CHROMES = [
+    process.env.CHROME_PATH,
+    "/usr/bin/google-chrome",
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/opt/homebrew/bin/chromium",
+].filter(Boolean);
 const PORT = 4173;
 
 const zonesSrc = fs.readFileSync(path.join(ROOT, "src", "data", "zones.ts"), "utf8");
@@ -85,17 +94,21 @@ const server = http.createServer((req, res) => {
     res.end(fs.readFileSync(file));
 });
 
-if (!fs.existsSync(CHROME)) {
-    console.warn(`Chrome introuvable (${CHROME}) : pré-rendu ignoré, le site fonctionne en mode application.`);
-    process.exit(0);
+let executablePath = LOCAL_CHROMES.find((p) => fs.existsSync(p));
+let launchArgs = ["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"];
+if (!executablePath && process.platform === "linux") {
+    const chromium = (await import("@sparticuz/chromium")).default;
+    executablePath = await chromium.executablePath();
+    launchArgs = [...chromium.args, ...launchArgs];
+}
+if (!executablePath) {
+    console.error("Aucun navigateur pour le pré-rendu : installez Chrome ou définissez CHROME_PATH.");
+    process.exit(1);
 }
 
 await new Promise((r) => server.listen(PORT, r));
 
-const browser = await puppeteer.launch({
-    executablePath: CHROME,
-    args: ["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"],
-});
+const browser = await puppeteer.launch({ executablePath, args: launchArgs, headless: true });
 const page = await browser.newPage();
 await page.setViewport({ width: 1440, height: 900 });
 
@@ -127,3 +140,11 @@ await browser.close();
 server.close();
 console.log(`Terminé : ${ok}/${ROUTES.length} pages pré-rendues.`);
 if (ok < ROUTES.length) process.exit(1);
+
+// Garde-fou : la page des annonces de nuit doit contenir son titre dans le HTML envoyé au téléphone.
+const nuitFile = path.join(BUILD, "depanneuse-nuit", "index.html");
+const nuit = fs.existsSync(nuitFile) ? fs.readFileSync(nuitFile, "utf8") : "";
+if (BRAND === "adfr" && (!/<h1[\s>]/.test(nuit) || !nuit.includes(PHONE_DISPLAY))) {
+    console.error("Pré-rendu incomplet : la page /depanneuse-nuit n'a pas de titre ou de numéro.");
+    process.exit(1);
+}
