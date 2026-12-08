@@ -110,6 +110,14 @@ await new Promise((r) => server.listen(PORT, r));
 
 const browser = await puppeteer.launch({ executablePath, args: launchArgs, headless: true });
 const page = await browser.newPage();
+// Pendant le pré-rendu, on ne charge que le site lui-même (et ses polices) : les balises Google ne doivent ni
+// envoyer de visite fictive, ni ajouter leurs scripts dans le HTML écrit (ils se chargeraient sans consentement).
+await page.setRequestInterception(true);
+page.on("request", (req) => {
+    const host = new URL(req.url()).hostname;
+    if (host === "localhost" || host === "fonts.googleapis.com" || host === "fonts.gstatic.com" || req.url().startsWith("data:")) req.continue();
+    else req.abort();
+});
 await page.setViewport({ width: 1440, height: 900 });
 
 let ok = 0;
