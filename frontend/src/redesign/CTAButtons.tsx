@@ -4,6 +4,7 @@ import { SITE, whatsappUrl } from "@/redesign/data";
 import { track } from "@/redesign/api";
 import { Magnetic } from "@/redesign/fx";
 import { useLang } from "@/lib/urgence";
+import { usePhone } from "@/redesign/phone";
 
 interface CtaProps {
     testId: string;
@@ -15,12 +16,13 @@ interface CtaProps {
 const SIZE = { md: "px-6 py-3.5 text-sm md:text-base", lg: "px-7 py-[1.15rem] text-base md:text-lg" };
 
 export function CallButton({ testId, className = "", where = "Bouton principal", size = "lg", label }: CtaProps & { label?: string }) {
+    const phone = usePhone();
     const { pathname } = useLocation();
     return (
         <Magnetic className={className}>
-            <a href={SITE.phoneHref} data-testid={testId} data-cursor="Appeler" onClick={() => track("call", pathname, where)} className={`btn btn-call w-full ${SIZE[size]}`} aria-label={`Appeler ${SITE.name} au ${SITE.phoneDisplay}`}>
+            <a href={phone.href} data-testid={testId} data-cursor="Appeler" onClick={() => track("call", pathname, where)} className={`btn btn-call w-full ${SIZE[size]}`} aria-label={`Appeler ${SITE.name} au ${phone.display}`}>
                 <PhoneCall className="size-5 shrink-0 animate-ring" aria-hidden="true" />
-                <span>{label ?? SITE.phoneDisplay}</span>
+                <span>{label ?? phone.display}</span>
             </a>
         </Magnetic>
     );

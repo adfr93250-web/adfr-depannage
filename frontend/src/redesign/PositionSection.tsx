@@ -5,6 +5,7 @@ import { SITE } from "@/redesign/data";
 import { track } from "@/redesign/api";
 import { SplitLines, Reveal } from "@/redesign/fx";
 import { useT } from "@/redesign/i18n";
+import { usePhone } from "@/redesign/phone";
 
 type GeoState = { kind: "idle" } | { kind: "loading" } | { kind: "found"; lat: number; lng: number } | { kind: "error"; message: string };
 
@@ -15,6 +16,7 @@ const ERROR_MESSAGES: Record<number, string> = {
 };
 
 export default function PositionSection() {
+    const phone = usePhone();
     const [state, setState] = useState<GeoState>({ kind: "idle" });
     const { pathname } = useLocation();
     const { t, tr } = useT();
@@ -32,7 +34,7 @@ export default function PositionSection() {
     const mapsLink = state.kind === "found" ? `https://maps.google.com/?q=${state.lat},${state.lng}` : "";
     const waHref = state.kind === "found" ? `https://wa.me/${SITE.whatsappNumber}?text=${encodeURIComponent(`${SITE.whatsappBase}\n\nMa position exacte : ${mapsLink}`)}` : "";
     const callBtn = (
-        <a href={SITE.phoneHref} onClick={() => track("call", pathname, "Bloc position")} data-testid="position-call-button" className="btn btn-ghost w-full px-6 py-4 text-base !normal-case !tracking-normal">
+        <a href={phone.href} onClick={() => track("call", pathname, "Bloc position")} data-testid="position-call-button" className="btn btn-ghost w-full px-6 py-4 text-base !normal-case !tracking-normal">
             <PhoneCall className="size-5 shrink-0 animate-ring" aria-hidden="true" /> {t("Ou appeler maintenant", "Or call now")}
         </a>
     );

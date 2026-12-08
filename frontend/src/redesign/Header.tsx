@@ -7,6 +7,7 @@ import { gsap, scrollToId, lockScroll, REDUCED } from "@/redesign/motion";
 import { track } from "@/redesign/api";
 import { setLang, setTheme, useLang, useTheme } from "@/lib/urgence";
 import { Magnetic } from "@/redesign/fx";
+import { usePhone } from "@/redesign/phone";
 
 const LINKS = [
     { id: "services", label: "Services", en: "Services" },
@@ -36,6 +37,7 @@ function QuickSettings({ className = "" }: { className?: string }) {
 }
 
 export default function Header() {
+    const phone = usePhone();
     const ref = useRef<HTMLElement>(null);
     const ind = useRef<HTMLSpanElement>(null);
     const [scrolled, setScrolled] = useState(false);
@@ -112,9 +114,9 @@ export default function Header() {
                     <div className="flex items-center gap-2">
                         <QuickSettings className="hidden sm:flex" />
                         <Magnetic strength={0.3}>
-                            <a href={SITE.phoneHref} data-testid="header-call-button" data-cursor="Appeler" onClick={() => track("call", location.pathname, "En-tête")} className="btn btn-call px-4 py-3 text-sm md:px-6 md:text-base" aria-label={`Appeler le ${SITE.phoneDisplay}`}>
+                            <a href={phone.href} data-testid="header-call-button" data-cursor="Appeler" onClick={() => track("call", location.pathname, "En-tête")} className="btn btn-call px-4 py-3 text-sm md:px-6 md:text-base" aria-label={`Appeler le ${phone.display}`}>
                                 <Phone className="size-4 animate-ring md:size-5" aria-hidden="true" />
-                                <span className="hidden sm:inline">{SITE.phoneDisplay}</span>
+                                <span className="hidden sm:inline">{phone.display}</span>
                                 <span className="sm:hidden">{t("Appeler", "Call")}</span>
                             </a>
                         </Magnetic>
@@ -147,8 +149,8 @@ export default function Header() {
                 <div className="mm-foot space-y-3">
                     <QuickSettings />
                     <p className="text-xs font-bold uppercase tracking-[0.24em] text-slate-400">{t(`${SITE.hours.long}, ${SITE.hours.days}`, "24/7, public holidays included")}</p>
-                    <a href={SITE.phoneHref} onClick={() => track("call", location.pathname, "Menu mobile")} className="btn btn-call w-full px-6 py-4 text-lg">
-                        <Phone className="size-5 animate-ring" aria-hidden="true" /> {SITE.phoneDisplay}
+                    <a href={phone.href} onClick={() => track("call", location.pathname, "Menu mobile")} className="btn btn-call w-full px-6 py-4 text-lg">
+                        <Phone className="size-5 animate-ring" aria-hidden="true" /> {phone.display}
                     </a>
                     <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" onClick={() => track("whatsapp", location.pathname, "Menu mobile")} className="btn btn-wa w-full px-6 py-4 !normal-case">
                         <MessageCircle className="size-5 text-adfr-wa" aria-hidden="true" /> WhatsApp

@@ -9,12 +9,14 @@ import CallbackForm from "@/redesign/CallbackForm";
 import NotFound from "@/pages/NotFound";
 import { getLanding } from "@/data/landings";
 import { SITE } from "@/redesign/data";
+import { usePhone } from "@/redesign/phone";
 
 /**
  * Page d'arrivée d'une annonce Google Ads : le titre reprend la recherche, le numéro est visible
  * dès l'ouverture sur téléphone, et le haut de page n'a aucune animation (affichage immédiat).
  */
 export default function AdLanding() {
+    const phone = usePhone();
     const { pathname } = useLocation();
     const page = getLanding(pathname);
     if (!page) return <div className="relative z-[2] min-h-screen bg-adfr-night pt-20 md:pt-24"><NotFound /></div>;
@@ -39,7 +41,7 @@ export default function AdLanding() {
                     </p>
 
                     <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                        <CallButton testId="landing-call-hero" where="Page annonce" className="w-full sm:w-auto" label={`Appeler le ${SITE.phoneDisplay}`} />
+                        <CallButton testId="landing-call-hero" where="Page annonce" className="w-full sm:w-auto" label={`Appeler le ${phone.display}`} />
                         <WhatsAppButton testId="landing-whatsapp-hero" where="Page annonce" place={page.lieu || undefined} className="w-full sm:w-auto" />
                     </div>
 
@@ -71,7 +73,7 @@ export default function AdLanding() {
                         ))}
                     </div>
                     <div className="mt-8 max-w-sm">
-                        <CallButton testId="landing-call-zones" where="Page annonce (zones)" size="md" label={`Appeler le ${SITE.phoneDisplay}`} />
+                        <CallButton testId="landing-call-zones" where="Page annonce (zones)" size="md" label={`Appeler le ${phone.display}`} />
                     </div>
                 </div>
             </section>

@@ -6,18 +6,20 @@ import { track } from "@/redesign/api";
 import { gsap, scrollToId, REDUCED } from "@/redesign/motion";
 import { useLang } from "@/lib/urgence";
 import { sendPosition } from "@/redesign/Urgence";
+import { usePhone } from "@/redesign/phone";
 
 /** Barre d'appel fixe en bas d'écran sur mobile (90 % du trafic) — reprise du site original, toujours accessible. */
 export function StickyCallBar() {
+    const phone = usePhone();
     const { pathname } = useLocation();
     const { lang, t } = useLang();
     return (
         <div className="fixed inset-x-0 bottom-0 z-[80] flex pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_30px_rgba(227,6,19,0.45)] md:hidden" data-testid="sticky-call-bar">
-            <a href={SITE.phoneHref} data-testid="sticky-call-button" onClick={() => track("call", pathname, "Barre du bas")} className="flex flex-[2] items-center justify-center gap-3 bg-adfr-red px-4 py-3.5">
+            <a href={phone.href} data-testid="sticky-call-button" onClick={() => track("call", pathname, "Barre du bas")} className="flex flex-[2] items-center justify-center gap-3 bg-adfr-red px-4 py-3.5">
                 <PhoneCall className="size-6 shrink-0 animate-ring text-white" aria-hidden="true" />
                 <span className="flex flex-col leading-tight text-white">
                     <span className="whitespace-nowrap text-[9px] font-bold uppercase tracking-[0.14em] opacity-90">{t("Urgence dépannage", "Breakdown emergency")} — {t(SITE.hours.tag, "24/7")}</span>
-                    <span className="font-display text-xl font-black tracking-wide">{SITE.phoneDisplay}</span>
+                    <span className="font-display text-xl font-black tracking-wide">{phone.display}</span>
                 </span>
             </a>
             <button

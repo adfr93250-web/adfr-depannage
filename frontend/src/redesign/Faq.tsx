@@ -4,6 +4,7 @@ import { SITE, type FaqItem } from "@/redesign/data";
 import { track } from "@/redesign/api";
 import { SplitLines, Reveal, Magnetic } from "@/redesign/fx";
 import { useT } from "@/redesign/i18n";
+import { usePhone } from "@/redesign/phone";
 
 interface FaqProps {
     items: FaqItem[];
@@ -15,6 +16,7 @@ interface FaqProps {
  * où elles sont entièrement visibles) : seul l'affichage est replié.
  */
 export default function Faq({ items, title = "Vos questions, nos réponses directes." }: FaqProps) {
+    const phone = usePhone();
     const [open, setOpen] = useState(0);
     const { t, tr } = useT();
     return (
@@ -26,8 +28,8 @@ export default function Faq({ items, title = "Vos questions, nos réponses direc
                     <Reveal className="mt-8 hidden lg:block" delay={0.2}>
                         <p className="max-w-sm text-sm leading-relaxed text-slate-400">{t("Une autre question ? Le plus simple est de nous appeler : on vous répond tout de suite.", "Another question? The easiest way is to call us: we answer straight away.")}</p>
                         <Magnetic className="mt-6">
-                            <a href={SITE.phoneHref} data-cursor="Appeler" onClick={() => track("call", "/faq", "FAQ")} className="btn btn-call px-6 py-4 text-base">
-                                <PhoneCall className="size-5 animate-ring" aria-hidden="true" /> {SITE.phoneDisplay}
+                            <a href={phone.href} data-cursor="Appeler" onClick={() => track("call", "/faq", "FAQ")} className="btn btn-call px-6 py-4 text-base">
+                                <PhoneCall className="size-5 animate-ring" aria-hidden="true" /> {phone.display}
                             </a>
                         </Magnetic>
                     </Reveal>

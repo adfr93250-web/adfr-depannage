@@ -7,12 +7,14 @@ import { track } from "@/redesign/api";
 import { Magnetic, Reveal } from "@/redesign/fx";
 import { useT } from "@/redesign/i18n";
 import { openCookieBanner } from "@/redesign/Cookies";
+import { usePhone } from "@/redesign/phone";
 
 /**
  * Pied de page : une vraie photo d'intervention en parallaxe derrière le numéro de téléphone
  * en très grand. Puis toutes les zones et les mentions légales.
  */
 export default function Footer() {
+    const phone = usePhone();
     const year = new Date().getFullYear();
     const { t } = useT();
 
@@ -32,14 +34,14 @@ export default function Footer() {
                         <span className="pulse-dot" /> {t("Une panne maintenant ?", "Broken down right now?")}
                     </p>
                     <p className="foot-fade mt-5 max-w-2xl font-display text-2xl font-extrabold tracking-tight text-white md:text-4xl">{t("Le dépanneur le plus proche part immédiatement, jour et nuit.", "The nearest driver leaves immediately, day and night.")}</p>
-                    <a href={SITE.phoneHref} data-testid="footer-call-button" data-cursor="Appeler" onClick={() => track("call", "/footer", "Pied de page")} className="group mt-8 block w-fit overflow-hidden" aria-label={`Appeler le ${SITE.phoneDisplay}`}>
+                    <a href={phone.href} data-testid="footer-call-button" data-cursor="Appeler" onClick={() => track("call", "/footer", "Pied de page")} className="group mt-8 block w-fit overflow-hidden" aria-label={`Appeler le ${phone.display}`}>
                         <span className="foot-number display block whitespace-nowrap text-[13.2vw] leading-[0.9] text-white transition-colors duration-500 group-hover:text-adfr-red lg:text-[11.5vw]" aria-hidden="true">
-                            {SITE.phoneDisplay}
+                            {phone.display}
                         </span>
                     </a>
                     <div className="foot-fade mt-10 flex flex-col gap-4 sm:flex-row sm:items-center">
                         <Magnetic>
-                            <a href={SITE.phoneHref} data-cursor="Appeler" onClick={() => track("call", "/footer", "Pied de page")} className="btn btn-call w-full px-8 py-5 text-lg sm:w-auto">
+                            <a href={phone.href} data-cursor="Appeler" onClick={() => track("call", "/footer", "Pied de page")} className="btn btn-call w-full px-8 py-5 text-lg sm:w-auto">
                                 <PhoneCall className="size-5 animate-ring" aria-hidden="true" /> {t("Appeler maintenant", "Call now")}
                             </a>
                         </Magnetic>

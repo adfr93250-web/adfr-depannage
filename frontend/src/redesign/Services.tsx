@@ -4,6 +4,7 @@ import { SERVICES, SITE, type ServiceItem } from "@/redesign/data";
 import { track } from "@/redesign/api";
 import { SplitLines, Reveal, useTilt } from "@/redesign/fx";
 import { useT } from "@/redesign/i18n";
+import { usePhone } from "@/redesign/phone";
 
 interface ServicesProps {
     eyebrow?: string;
@@ -14,6 +15,7 @@ interface ServicesProps {
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z]+/g, "-");
 
 function Card({ s, i }: { s: ServiceItem; i: number }) {
+    const phone = usePhone();
     const { pathname } = useLocation();
     const { t, tr } = useT();
     const ref = useTilt<HTMLElement>(5);
@@ -33,7 +35,7 @@ function Card({ s, i }: { s: ServiceItem; i: number }) {
                 <div>
                     <h3 className="font-display text-2xl font-extrabold tracking-tight text-white md:text-[1.75rem]">{tr(s.title)}</h3>
                     <p className="mt-3 text-sm leading-relaxed text-slate-300">{tr(s.desc)}</p>
-                    <a href={SITE.phoneHref} data-testid={`service-call-${slug(s.title)}`} data-cursor="Appeler" onClick={() => track("call", pathname, "Services")} className="mt-5 inline-flex items-center gap-2 py-2 text-xs font-bold uppercase tracking-[0.18em] text-adfr-redLight transition-colors hover:text-white">
+                    <a href={phone.href} data-testid={`service-call-${slug(s.title)}`} data-cursor="Appeler" onClick={() => track("call", pathname, "Services")} className="mt-5 inline-flex items-center gap-2 py-2 text-xs font-bold uppercase tracking-[0.18em] text-adfr-redLight transition-colors hover:text-white">
                         {t("Appeler pour ce service", "Call for this service")} <ArrowRight className="svc-card__arrow size-4" aria-hidden="true" />
                     </a>
                 </div>

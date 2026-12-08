@@ -3,6 +3,7 @@ import { GALLERY, SITE } from "@/redesign/data";
 import { track } from "@/redesign/api";
 import { SplitLines, MaskImage, Magnetic, Reveal } from "@/redesign/fx";
 import { useT } from "@/redesign/i18n";
+import { usePhone } from "@/redesign/phone";
 
 const LAYOUT = [
     { cls: "col-span-12 md:col-span-7 aspect-[5/3]", speed: -40, from: "inset(0 100% 0 0)" },
@@ -12,6 +13,7 @@ const LAYOUT = [
 
 /** Sur le terrain : composition décalée, chaque photo s'ouvre par un masque et dérive à sa propre vitesse. */
 export default function Gallery() {
+    const phone = usePhone();
     const { t, tr } = useT();
     return (
         <section id="flotte" className="sheet overflow-hidden border-y border-adfr-chrome/10 bg-adfr-night2 py-24 md:py-36">
@@ -39,9 +41,9 @@ export default function Gallery() {
                             <p className="mt-2 text-sm leading-relaxed text-slate-300 md:text-base">{t("Le dépanneur le plus proche part immédiatement, jour et nuit.", "The nearest driver leaves immediately, day and night.")}</p>
                         </div>
                         <Magnetic>
-                            <a href={SITE.phoneHref} data-testid="gallery-call-button" data-cursor="Appeler" onClick={() => track("call", "/galerie", "Galerie")} className="btn btn-call px-7 py-4 text-lg md:px-9 md:py-5 md:text-2xl">
+                            <a href={phone.href} data-testid="gallery-call-button" data-cursor="Appeler" onClick={() => track("call", "/galerie", "Galerie")} className="btn btn-call px-7 py-4 text-lg md:px-9 md:py-5 md:text-2xl">
                                 <PhoneCall className="size-5 animate-ring md:size-6" aria-hidden="true" />
-                                {SITE.phoneDisplay}
+                                {phone.display}
                             </a>
                         </Magnetic>
                     </div>

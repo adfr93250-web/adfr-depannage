@@ -14,6 +14,7 @@ import { LANDINGS } from "@/data/landings";
 import AdminPage from "@/pages/AdminPage";
 import NotFound from "@/pages/NotFound";
 import { SITE } from "@/redesign/data";
+import { requestForwardingNumber } from "@/redesign/phone";
 
 /** Quoi qu'il arrive à l'affichage, le numéro d'urgence reste joignable. */
 class ErrorBoundary extends Component<{ children: ReactNode }, { error: boolean }> {
@@ -52,6 +53,11 @@ function ScrollManager() {
         scrollTop();
         return () => clearTimeout(refresh);
     }, [pathname, state]);
+    // Numéro de transfert Google : redemandé à chaque page, sinon il ne serait pas repris après navigation.
+    useEffect(() => {
+        const t = setTimeout(requestForwardingNumber, 300);
+        return () => clearTimeout(t);
+    }, [pathname]);
     return null;
 }
 

@@ -6,8 +6,10 @@ import { submitCallback, track } from "@/redesign/api";
 import { useGeo } from "@/lib/urgence";
 import { SplitLines, Reveal, Magnetic, useTilt } from "@/redesign/fx";
 import { useT } from "@/redesign/i18n";
+import { usePhone } from "@/redesign/phone";
 
 export default function CallbackForm({ defaultLieu = "" }: { defaultLieu?: string }) {
+    const phone = usePhone();
     const [nom, setNom] = useState("");
     const [telephone, setTelephone] = useState("");
     const [lieu, setLieu] = useState(defaultLieu);
@@ -55,8 +57,8 @@ export default function CallbackForm({ defaultLieu = "" }: { defaultLieu?: strin
                         <li className="flex items-center gap-3"><CheckCircle2 className="size-4 shrink-0 text-adfr-wa" aria-hidden="true" /> {t("Paiement sur place, CB ou espèces", "Pay on site, card or cash")}</li>
                     </Reveal>
                     <Magnetic className="mt-9">
-                        <a href={SITE.phoneHref} data-testid="form-section-call-button" data-cursor="Appeler" onClick={() => track("call", pathname, "Bloc formulaire")} className="btn btn-call px-7 py-[1.15rem] text-base md:text-lg">
-                            <PhoneCall className="size-5 animate-ring" aria-hidden="true" /> {t("Appeler le", "Call")} {SITE.phoneDisplay}
+                        <a href={phone.href} data-testid="form-section-call-button" data-cursor="Appeler" onClick={() => track("call", pathname, "Bloc formulaire")} className="btn btn-call px-7 py-[1.15rem] text-base md:text-lg">
+                            <PhoneCall className="size-5 animate-ring" aria-hidden="true" /> {t("Appeler le", "Call")} {phone.display}
                         </a>
                     </Magnetic>
                 </div>
@@ -69,8 +71,8 @@ export default function CallbackForm({ defaultLieu = "" }: { defaultLieu?: strin
                                 <h3 className="mt-5 font-display text-3xl font-extrabold text-white">{t("C'est reçu !", "Got it!")}</h3>
                                 <p className="mt-2 font-display text-lg font-bold text-adfr-wa" data-testid="callback-time">{t("Demande reçue à", "Request received at")} {sentAt}</p>
                                 <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-slate-300">{t("Un dépanneur vous rappelle dans quelques minutes. Si c'est vraiment urgent, l'appel direct reste le plus rapide.", "A driver will call you back within minutes. If it is really urgent, calling us directly is still the fastest.")}</p>
-                                <a href={SITE.phoneHref} data-testid="success-call-button" onClick={() => track("call", pathname, "Bloc formulaire")} className="btn btn-call mt-7 px-7 py-4">
-                                    <PhoneCall className="size-5" aria-hidden="true" /> {SITE.phoneDisplay}
+                                <a href={phone.href} data-testid="success-call-button" onClick={() => track("call", pathname, "Bloc formulaire")} className="btn btn-call mt-7 px-7 py-4">
+                                    <PhoneCall className="size-5" aria-hidden="true" /> {phone.display}
                                 </a>
                             </div>
                         ) : (
@@ -105,7 +107,7 @@ export default function CallbackForm({ defaultLieu = "" }: { defaultLieu?: strin
                                 )}
                                 {status === "error" && (
                                     <p className="text-sm font-semibold text-adfr-redLight" data-testid="callback-form-error" role="alert">
-                                        {t("L'envoi a échoué. Appelez-nous directement au", "Sending failed. Call us directly on")} {SITE.phoneDisplay}.
+                                        {t("L'envoi a échoué. Appelez-nous directement au", "Sending failed. Call us directly on")} {phone.display}.
                                     </p>
                                 )}
                                 <button type="submit" disabled={status === "loading"} data-testid="callback-form-submit" className="btn btn-electric w-full !rounded-2xl py-[1.15rem] text-base disabled:opacity-70">

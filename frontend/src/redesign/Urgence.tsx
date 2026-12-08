@@ -4,6 +4,7 @@ import { BatteryCharging, CircleDot, Fuel, Siren, Tractor, Wrench, MapPin, Loade
 import { SITE } from "@/redesign/data";
 import { track } from "@/redesign/api";
 import { availability, GEO_ERRORS, locate, useGeo, useLang, waLink } from "@/lib/urgence";
+import { usePhone } from "@/redesign/phone";
 
 const PANNES = [
     { icon: BatteryCharging, fr: "Batterie", en: "Battery" },
@@ -139,6 +140,7 @@ export function SafetyList({ className = "" }: { className?: string }) {
 
 /** Après un appel : les consignes de sécurité remontent en bas d'écran. */
 export function SafetySheet() {
+    const phone = usePhone();
     const { t } = useLang();
     const [open, setOpen] = useState(false);
     useEffect(() => {
@@ -151,8 +153,8 @@ export function SafetySheet() {
         <div className="fixed inset-x-3 bottom-[calc(84px+env(safe-area-inset-bottom))] z-[85] mx-auto max-w-md rounded-2xl border border-adfr-chrome/30 bg-adfr-deep p-4 shadow-2xl md:bottom-6 md:left-6 md:right-auto" role="dialog" aria-label={t("Consignes de sécurité", "Safety advice")} data-testid="safety-sheet">
             <SafetyList />
             <div className="mt-3 flex items-center justify-between gap-3">
-                <a href={SITE.phoneHref} className="inline-flex items-center gap-2 text-xs font-bold text-white">
-                    <PhoneCall className="size-4 text-adfr-red" aria-hidden="true" /> {SITE.phoneDisplay}
+                <a href={phone.href} className="inline-flex items-center gap-2 text-xs font-bold text-white">
+                    <PhoneCall className="size-4 text-adfr-red" aria-hidden="true" /> {phone.display}
                 </a>
                 <button type="button" onClick={() => setOpen(false)} className="rounded-full border border-adfr-chrome/30 px-4 py-2 text-xs font-bold text-white" data-testid="safety-close">
                     {t("J'ai compris", "Got it")}
