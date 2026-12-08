@@ -134,7 +134,11 @@ async function render(route) {
     }
     await page.evaluate("window.scrollTo(0, 0)");
     await new Promise((r) => setTimeout(r, 500));
-    const html = brandify(await page.evaluate("document.documentElement.outerHTML"));
+    let html = brandify(await page.evaluate("document.documentElement.outerHTML"));
+    // La grande photo de l'accueil n'est préchargée que sur l'accueil : ailleurs elle n'est pas affichée en haut.
+    // Google Fonts ne sert qu'au site SOS (Barlow) : inutile pour ADFR, dont les polices sont hébergées sur le site.
+    if (BRAND === "adfr") html = html.replace(/<link[^>]*fonts\.(googleapis|gstatic)\.com[^>]*>/g, "").replace(/<noscript>\s*<\/noscript>/g, "");
+    if (route !== "/") html = html.replace(/<link rel="preload" as="image" href="\/img\/hero-adfr\.webp"[^>]*>/, "");
     const rel = route === "/" ? "index.html" : path.join(route.replace(/^\//, ""), "index.html");
     const out = path.join(BUILD, rel);
     fs.mkdirSync(path.dirname(out), { recursive: true });

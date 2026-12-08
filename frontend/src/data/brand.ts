@@ -48,7 +48,7 @@ const ADFR: Brand = {
     domain: "https://adfr-depannage.fr",
     ...phoneFromDigits("0185800061"),
     whatsappNumber: "33652664749",
-    logo: "/img/logo-adfr.png",
+    logo: "/img/logo-adfr.webp", // 360 × 150, 1042 × 435 en PNG pour l'impression (logo-adfr.png)
     favicon: "/img/favicon-247.png",
     ogImage: "/img/og-cover.jpg",
     truck: "/img/hero-adfr.webp",

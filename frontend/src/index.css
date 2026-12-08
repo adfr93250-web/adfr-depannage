@@ -19,8 +19,8 @@
         --c-chrome: 201 205 212;
         --c-red-c: 227, 6, 19;
         --c-electric-c: 30, 79, 214;
-        --font-display: 'Montserrat';
-        --font-sans: 'Inter';
+        --font-display: 'Montserrat', 'Montserrat Fallback';
+        --font-sans: 'Inter', 'Inter Fallback';
         --background: 217 55% 5%;
         --foreground: 210 30% 96%;
         --card: 221 62% 17%;

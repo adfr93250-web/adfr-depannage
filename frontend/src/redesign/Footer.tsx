@@ -61,7 +61,7 @@ export default function Footer() {
             <div className="relative overflow-hidden border-t border-adfr-chrome/15 bg-adfr-night/90 pb-32 backdrop-blur-2xl md:pb-10">
                 <Reveal className="wrap grid gap-12 pt-10 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1.25fr_1.1fr]" stagger={0.08}>
                     <div>
-                        <img src={SITE.logo} alt={SITE.fullName} loading="lazy" width={1042} height={435} className="h-16 w-auto rounded-xl bg-white px-3 py-1.5" />
+                        <img src={SITE.logo} alt={SITE.fullName} loading="lazy" width={360} height={150} className="h-16 w-auto rounded-xl bg-white px-3 py-1.5" />
                         <p className="mt-5 max-w-xs text-sm leading-relaxed text-slate-400">{t(`Dépannage et remorquage toutes marques, ${SITE.hours.long}, partout en Île-de-France. Intervention rapide, paiement sur place.`, "Roadside repair and towing for all makes, 24/7, anywhere in the Paris region. Fast call-outs, pay on site.")}</p>
                         <button type="button" onClick={toTop} className="group mt-7 inline-flex items-center gap-3 text-xs font-bold uppercase tracking-[0.2em] text-slate-300 hover:text-white" data-testid="back-to-top">
                             <span className="grid size-11 place-items-center rounded-full border border-adfr-chrome/25 transition-all duration-500 ease-expo group-hover:-translate-y-1 group-hover:border-adfr-red group-hover:bg-adfr-red">
