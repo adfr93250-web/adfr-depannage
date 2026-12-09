@@ -118,7 +118,7 @@ export const LANDINGS: Landing[] = [
         chips: ["Délai annoncé à l'appel", "Toute la nuit, 7j/7, fériés compris", "Carte ou espèces, sur place"],
         intro: "Votre voiture est bloquée cette nuit ? Appelez : un dépanneur vous répond, vous demande où vous êtes et ce qui s'est passé, puis vous annonce le délai d'arrivée et le prix avant de partir. Dépannage sur place quand c'est possible, sinon remorquage sur plateau vers le garage de votre choix ou votre domicile.",
         points: [
-            "Dépanneuse plateau pour voitures et utilitaires",
+            "Dépanneuse plateau pour voitures, utilitaires, motos et scooters",
             "Remorquage vers le garage de votre choix ou votre domicile",
             "Batterie, crevaison, panne de carburant : dépannage sur place quand c'est possible",
             "Tous assureurs, paiement sur place par carte ou en espèces",
