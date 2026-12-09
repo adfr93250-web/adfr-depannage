@@ -120,7 +120,8 @@ export const LANDINGS: Landing[] = [
         points: [
             "Dépanneuse plateau pour voitures, utilitaires, motos et scooters",
             "Remorquage vers le garage de votre choix ou votre domicile",
-            "Batterie, crevaison, panne de carburant : dépannage sur place quand c'est possible",
+            "Sur place quand c'est possible : batterie (coup de booster ou changement), pneu crevé, panne ou erreur de carburant",
+            "Désembourbage et véhicule accidenté sur la route",
             "Tous assureurs, paiement sur place par carte ou en espèces",
         ],
         zonesTitle: "Où nous intervenons la nuit",
