@@ -115,7 +115,7 @@ export const LANDINGS: Landing[] = [
         h1: "Dépanneuse de nuit",
         h1Accent: "en Île-de-France",
         promise: "On décroche, on vous donne le délai et le prix, puis on part.",
-        chips: ["Délai annoncé à l'appel", "Toute la nuit, 7j/7", "Carte ou espèces, sur place"],
+        chips: ["Délai annoncé à l'appel", "Toute la nuit, 7j/7, fériés compris", "Carte ou espèces, sur place"],
         intro: "Votre voiture est bloquée cette nuit ? Appelez : un dépanneur vous répond, vous demande où vous êtes et ce qui s'est passé, puis vous annonce le délai d'arrivée et le prix avant de partir. Dépannage sur place quand c'est possible, sinon remorquage sur plateau vers le garage de votre choix ou votre domicile.",
         points: [
             "Dépanneuse plateau pour voitures et utilitaires",
@@ -132,7 +132,7 @@ export const LANDINGS: Landing[] = [
             { num: "03", title: "Prise en charge", desc: "Dépannage sur place, ou remorquage sur plateau vers le garage de votre choix. Vous payez sur place, à la fin." },
         ],
         faq: [
-            { q: "Intervenez-vous vraiment en pleine nuit ?", a: "Oui, toute la nuit, 7 jours sur 7." },
+            { q: "Intervenez-vous vraiment en pleine nuit ?", a: "Oui, toute la nuit, 7 jours sur 7, jours fériés compris." },
             { q: "En combien de temps arrivez-vous ?", a: "Cela dépend de l'endroit où vous êtes et de l'heure. On vous donne le délai au téléphone, avant de partir." },
             { q: "Combien ça coûte ?", a: "Le prix dépend de la distance et du véhicule. Il vous est annoncé au téléphone, avant le départ du dépanneur." },
             { q: "Comment se passe le paiement ?", a: PAY },
