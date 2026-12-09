@@ -2,11 +2,9 @@ import { useEffect, useState } from "react";
 import { useLang } from "@/lib/urgence";
 
 /**
- * Consentement aux cookies (règles CNIL + mode consentement de Google).
- * index.html déclare tout refusé par défaut. Un petit bandeau s'affiche tant que le visiteur n'a pas choisi ;
- * il ne bloque rien (les boutons d'appel restent utilisables) et ne couvre pas le premier écran.
- * « Accepter » autorise Google Ads et Analytics ; « Refuser » laisse tout refusé.
- * Le lien « Gérer les cookies » du pied de page rouvre le bandeau ; le choix est gardé sur l'appareil.
+ * Mesure d'audience Google Analytics (GA4), active dès l'arrivée du visiteur (aucun bandeau affiché).
+ * La balise Google Ads d'index.html n'est pas touchée : ce fichier ne fait qu'ajouter Analytics.
+ * Le lien « Gérer les cookies » du pied de page ouvre le panneau pour refuser ; le choix est gardé sur l'appareil.
  */
 const GA_ID = "G-CYNG867555";
 const KEY = "adfr_cookies";
@@ -32,15 +30,8 @@ function saveChoice(choice: "yes" | "no") {
 
 const flags = () => window as unknown as Record<string, unknown>;
 
-const CONSENT_KEYS = ["ad_storage", "ad_user_data", "ad_personalization", "analytics_storage"] as const;
-function updateConsent(value: "granted" | "denied") {
-    if (typeof window.gtag !== "function") return;
-    window.gtag("consent", "update", Object.fromEntries(CONSENT_KEYS.map((k) => [k, value])));
-}
-
 let started = false;
 function startAnalytics() {
-    updateConsent("granted");
     flags()[`ga-disable-${GA_ID}`] = false;
     if (started || typeof window.gtag !== "function") return;
     started = true;
@@ -48,7 +39,6 @@ function startAnalytics() {
 }
 
 function stopAnalytics() {
-    updateConsent("denied");
     flags()[`ga-disable-${GA_ID}`] = true;
     // On retire les cookies Analytics déjà posés (_ga, _ga_XXXX)
     try {
@@ -76,10 +66,8 @@ export function CookieBanner() {
     const [open, setOpen] = useState(false);
 
     useEffect(() => {
-        const choice = readChoice();
-        if (choice === "yes") startAnalytics();
-        // Pas encore de choix : bandeau affiché (sauf pendant le pré-rendu, pour ne pas l'écrire dans le HTML).
-        else if (choice === null && !navigator.webdriver) setOpen(true);
+        // Choix du gérant : Analytics démarre dès l'arrivée, sans bandeau. Seul un refus explicite l'arrête.
+        if (readChoice() !== "no") startAnalytics();
         const reopen = () => setOpen(true);
         window.addEventListener(OPEN_EVENT, reopen);
         return () => window.removeEventListener(OPEN_EVENT, reopen);
@@ -94,22 +82,22 @@ export function CookieBanner() {
         setOpen(false);
     };
 
-    const button = "rounded-full border border-adfr-chrome/40 px-3 py-2 text-[11px] font-bold uppercase tracking-widest text-white transition-colors hover:bg-white/5";
+    const button = "flex-1 rounded-full border border-adfr-chrome/40 px-4 py-2.5 text-xs font-bold uppercase tracking-widest text-white transition-colors hover:bg-white/5";
 
     return (
         <div
             role="dialog"
             aria-label={t("Cookies", "Cookies")}
             data-testid="cookie-banner"
-            className="glass fixed inset-x-3 bottom-[calc(76px+env(safe-area-inset-bottom))] z-[85] flex items-center gap-3 rounded-2xl px-3 py-2.5 md:inset-x-auto md:bottom-6 md:left-6 md:max-w-md"
+            className="glass fixed inset-x-3 bottom-[calc(76px+env(safe-area-inset-bottom))] z-[85] rounded-2xl p-4 md:inset-x-auto md:bottom-6 md:left-6 md:max-w-sm"
         >
-            <p className="flex-1 text-[11px] leading-snug text-slate-300">
+            <p className="text-xs leading-relaxed text-slate-300">
                 {t(
-                    "Accepter les cookies de mesure Google ?",
-                    "Accept Google measurement cookies?",
+                    "Nous utilisons des cookies Google Analytics pour mesurer la fréquentation du site. Vous pouvez accepter ou refuser, et changer d'avis à tout moment en bas de page.",
+                    "We use Google Analytics cookies to measure site traffic. You can accept or decline, and change your mind at any time at the bottom of the page.",
                 )}
             </p>
-            <div className="flex shrink-0 gap-2">
+            <div className="mt-3 flex gap-2">
                 <button type="button" onClick={() => choose("no")} data-testid="cookie-refuse" className={button}>
                     {t("Refuser", "Decline")}
                 </button>
